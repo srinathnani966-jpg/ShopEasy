@@ -7,96 +7,225 @@
 <title>ShopEasy</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f4f5f7;color:#222;padding-bottom:65px}
-header{background:#2874f0;color:white;padding:18px;font-size:25px;font-weight:bold}
-.search{padding:12px}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font-size:16px}
-nav{display:flex;justify-content:space-around;background:white;padding:14px 2px;position:fixed;bottom:0;width:100%;box-shadow:0 0 5px #ccc}
-nav button{background:white;color:#2874f0;border:0;font-size:13px;padding:5px}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fb;
+ color:#222;
+ padding-bottom:75px
+}
+header{
+ background:#1769e0;
+ color:white;
+ padding:20px;
+ font-size:25px;
+ font-weight:bold;
+ display:flex;
+ justify-content:space-between;
+}
+.search{padding:15px}
+input{
+ width:100%;padding:14px;
+ border:1px solid #ddd;
+ border-radius:12px;font-size:16px
+}
+.offer{
+ margin:12px;padding:25px;
+ border-radius:16px;
+ background:linear-gradient(120deg,#ffcf32,#ff8b20);
+ color:#222;
+}
+.offer h2{font-size:25px}
+.offer p{font-size:16px}
 h2{padding:0 15px}
-.offer{background:#ffe4a3;margin:12px;padding:18px;border-radius:10px;text-align:center}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.card{background:white;padding:12px;border-radius:10px;text-align:center}
+.categories{
+ display:flex;justify-content:space-around;
+ text-align:center;gap:8px;
+ padding:12px;overflow-x:auto
+}
+.cat{
+ background:white;padding:13px;
+ border-radius:12px;min-width:75px
+}
+.products{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;padding:12px
+}
+.card{
+ background:white;padding:12px;
+ border-radius:15px;text-align:center;
+ box-shadow:0 2px 8px #ddd
+}
 .pic{font-size:55px;padding:15px}
-.price{color:#16833c;font-weight:bold}
-button{background:#2874f0;color:white;border:0;padding:10px;border-radius:7px;margin:4px;cursor:pointer}
-.heart{background:#eee;color:red}
+.price{color:#16833c;font-weight:bold;font-size:18px}
+.old{color:#888;font-size:12px}
+button{
+ background:#1769e0;color:white;
+ border:0;padding:11px;
+ border-radius:8px;margin:4px;
+ cursor:pointer
+}
+.heart{background:#ffe8ed;color:red}
+nav{
+ display:flex;justify-content:space-around;
+ background:white;padding:10px 2px;
+ position:fixed;bottom:0;width:100%;
+ box-shadow:0 0 8px #ccc
+}
+nav button{
+ background:white;color:#1769e0;
+ font-size:12px;padding:5px
+}
+nav button.active{color:#ff7200;font-weight:bold}
+.full{width:90%;margin:10px 5%}
 </style>
 </head>
 <body>
 
-<header>🛍️ ShopEasy</header>
+<header>
+ <span>🛍️ ShopEasy</span>
+ <span onclick="cart()">🛒 <span id="count">0</span></span>
+</header>
 
 <div class="search">
-<input id="search" placeholder="Search products..." oninput="showProducts()">
+<input id="search" placeholder="🔍 Search products..."
+ oninput="showProducts()">
 </div>
 
 <div class="offer">
-<h2>🎉 Special Offers!</h2>
-<p>Up to 50% OFF on selected products</p>
+<h2>🎉 Big Shopping Sale!</h2>
+<p>Big Savings, Big Smiles!</p>
+<h2>Up to 50% OFF</h2>
+<button onclick="home()">Shop Now →</button>
 </div>
 
-<h2 id="heading">All Products</h2>
+<h2>Categories</h2>
+<div class="categories">
+<div class="cat" onclick="category('Mobile')">📱<br>Mobile</div>
+<div class="cat" onclick="category('Electronics')">🎧<br>Electronics</div>
+<div class="cat" onclick="category('Fashion')">👟<br>Fashion</div>
+<div class="cat" onclick="category('Home')">🏠<br>Home</div>
+</div>
+
+<h2 id="heading">Featured Products</h2>
 <div class="products" id="products"></div>
 
 <nav>
 <button onclick="home()">🏠<br>Home</button>
 <button onclick="wishlist()">❤️<br>Wishlist</button>
+<button onclick="cart()">🛒<br>Cart</button>
 <button onclick="orders()">📦<br>Orders</button>
 <button onclick="account()">👤<br>Account</button>
 </nav>
 
 <script>
 const items=[
-{name:"Smart Phone",pic:"📱",price:12999},
-{name:"Headphones",pic:"🎧",price:999},
-{name:"Smart Watch",pic:"⌚",price:1499},
-{name:"Laptop",pic:"💻",price:45999},
-{name:"Shoes",pic:"👟",price:1299},
-{name:"Camera",pic:"📷",price:8999}
+{name:"Smart Phone",pic:"📱",price:12999,category:"Mobile"},
+{name:"Headphones",pic:"🎧",price:999,category:"Electronics"},
+{name:"Smart Watch",pic:"⌚",price:1499,category:"Electronics"},
+{name:"Laptop",pic:"💻",price:45999,category:"Electronics"},
+{name:"Shoes",pic:"👟",price:1299,category:"Fashion"},
+{name:"Camera",pic:"📷",price:8999,category:"Electronics"},
+{name:"T-Shirt",pic:"👕",price:499,category:"Fashion"},
+{name:"Home Decor",pic:"🏠",price:799,category:"Home"}
 ];
 
 let saved=[];
+let basket=[];
 let bought=[];
 
 function showProducts(list=items){
 const q=document.getElementById("search").value.toLowerCase();
 list=list.filter(x=>x.name.toLowerCase().includes(q));
-document.getElementById("products").innerHTML=list.map(x=>`
+document.getElementById("products").innerHTML=
+list.map(x=>`
 <div class="card">
 <div class="pic">${x.pic}</div>
 <h3>${x.name}</h3>
 <p class="price">₹${x.price}</p>
-<button onclick="buy('${x.name}')">Add to Cart</button>
+<p class="old">Special Offer</p>
+<button onclick="addCart('${x.name}')">Add to Cart</button>
 <button class="heart" onclick="save('${x.name}')">❤️</button>
-</div>`).join("");
+</div>`).join("") || "<p>No products found</p>";
 }
 
 function home(){
-document.getElementById("heading").innerText="All Products";
+document.getElementById("heading").innerText="Featured Products";
 showProducts();
 }
+
+function category(name){
+document.getElementById("heading").innerText=name;
+showProducts(items.filter(x=>x.category===name));
+}
+
 function save(name){
 if(!saved.includes(name))saved.push(name);
 alert("Added to Wishlist!");
 }
+
 function wishlist(){
-document.getElementById("heading").innerText="My Wishlist";
+document.getElementById("heading").innerText="❤️ My Wishlist";
 showProducts(items.filter(x=>saved.includes(x.name)));
 }
-function buy(name){
-bought.push(name);
-alert(name+" added to your orders!");
+
+function addCart(name){
+basket.push(name);
+document.getElementById("count").innerText=basket.length;
+alert(name+" added to cart!");
 }
+
+function cart(){
+document.getElementById("heading").innerText="🛒 Shopping Cart";
+let html=basket.map((name,i)=>`
+<div class="card">
+<h3>${items.find(x=>x.name===name).pic} ${name}</h3>
+<button onclick="removeCart(${i})">Remove</button>
+</div>`).join("");
+if(!basket.length)html="<p>Your cart is empty!</p>";
+else html+=`
+<h3>Total: ₹${basket.reduce((s,n)=>s+items.find(x=>x.name===n).price,0)}</h3>
+<button class="full" onclick="checkout()">Place Order</button>`;
+document.getElementById("products").innerHTML=html;
+}
+
+function removeCart(i){
+basket.splice(i,1);
+document.getElementById("count").innerText=basket.length;
+cart();
+}
+
+function checkout(){
+if(!basket.length)return;
+bought.push(...basket);
+basket=[];
+document.getElementById("count").innerText=0;
+alert("Order placed successfully!");
+orders();
+}
+
 function orders(){
-document.getElementById("heading").innerText="My Orders";
+document.getElementById("heading").innerText="📦 My Orders";
 document.getElementById("products").innerHTML=
-bought.length?bought.map(x=>`<div class="card">📦 ${x}<p class="price">Order Placed</p></div>`).join(""):"<p>No orders yet</p>";
+bought.length?bought.map(x=>`
+<div class="card">
+<h3>📦 ${x}</h3>
+<p class="price">Order Placed</p>
+</div>`).join(""):"<p>No orders yet!</p>";
 }
+
 function account(){
-document.getElementById("heading").innerText="My Account";
-document.getElementById("products").innerHTML="<div class='card'>👤 Welcome to ShopEasy</div>";
+document.getElementById("heading").innerText="👤 My Account";
+document.getElementById("products").innerHTML=`
+<div class="card">
+<h2>Welcome to ShopEasy!</h2>
+<p>Happy Shopping 🛍️</p>
+<p>My Orders: ${bought.length}</p>
+<p>Wishlist: ${saved.length}</p>
+</div>`;
 }
+
 showProducts();
 </script>
 </body>
