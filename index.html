@@ -130,10 +130,10 @@ const items=[
 {name:"T-Shirt",pic:"👕",price:499,category:"Fashion"},
 {name:"Home Decor",pic:"🏠",price:799,category:"Home"}
 ];
+let saved=JSON.parse(localStorage.getItem("saved") || "[]");
+let basket=JSON.parse(localStorage.getItem("basket") || "[]");
+let bought=JSON.parse(localStorage.getItem("bought") || "[]");
 
-let saved=[];
-let basket=[];
-let bought=[];
 
 function showProducts(list=items){
 const q=document.getElementById("search").value.toLowerCase();
