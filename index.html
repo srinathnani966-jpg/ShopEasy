@@ -5,89 +5,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ShopEasy</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f4f6fb;
- color:#222;
- padding-bottom:75px
-}
-header{
- background:#1769e0;color:white;
- padding:18px;font-size:24px;
- font-weight:bold;display:flex;
- justify-content:space-between
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#222;padding-bottom:75px}
+header{background:#1769e0;color:white;padding:18px;font-size:24px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
 .search{padding:15px}
-input{
- width:100%;padding:14px;
- border:1px solid #ddd;
- border-radius:12px;font-size:16px
-}
-.offer{
- margin:12px;padding:25px;
- border-radius:16px;
- background:linear-gradient(120deg,#ffcf32,#ff8b20)
-}
-.categories{
- display:flex;gap:8px;padding:12px;
- overflow-x:auto
-}
-.cat{
- background:white;padding:13px;
- border-radius:12px;min-width:75px;
- text-align:center;cursor:pointer
-}
-.cat:active{background:#dceaff}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0}
+.offer{margin:12px;padding:25px;border-radius:16px;background:linear-gradient(120deg,#ffcf32,#ff8b20)}
+.categories{display:flex;gap:8px;padding:12px;overflow-x:auto}
+.cat{background:white;padding:13px;border-radius:12px;min-width:75px;text-align:center;cursor:pointer}
 h2{padding:0 15px}
-.products{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;padding:12px
-}
-.card{
- background:white;padding:12px;
- border-radius:15px;text-align:center;
- box-shadow:0 2px 8px #ddd
-}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:white;padding:12px;border-radius:15px;text-align:center;box-shadow:0 2px 8px #ddd}
 .pic{font-size:48px;padding:12px}
 .price{color:#16833c;font-weight:bold;font-size:18px}
-button{
- background:#1769e0;color:white;
- border:0;padding:11px;
- border-radius:8px;margin:4px;
- cursor:pointer
-}
+button{background:#1769e0;color:white;border:0;padding:11px;border-radius:8px;margin:4px;cursor:pointer}
 .heart{background:#ffe8ed;color:red}
-nav{
- display:flex;justify-content:space-around;
- background:white;padding:10px 2px;
- position:fixed;bottom:0;width:100%;
- box-shadow:0 0 8px #ccc
-}
-nav button{
- background:white;color:#1769e0;
- font-size:12px;padding:5px
-}
-nav button.active{color:#ff7200;font-weight:bold}
+nav{display:flex;justify-content:space-around;background:white;padding:10px 2px;position:fixed;bottom:0;width:100%;box-shadow:0 0 8px #ccc}
+nav button{background:white;color:#1769e0;font-size:12px;padding:5px}
 .full{width:90%;margin:10px 5%}
+.auth{background:white;margin:15px;padding:20px;border-radius:15px;box-shadow:0 2px 8px #ddd}
+.auth button{width:100%;margin:8px 0}
+.auth p{text-align:center}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
 
 <header>
- <span>🛍️ ShopEasy</span>
- <button onclick="cart()">🛒 <span id="count">0</span></button>
+<span>🛍️ ShopEasy</span>
+<button onclick="cart()">🛒 <span id="count">0</span></button>
 </header>
 
 <div class="search">
-<input id="search"
- placeholder="🔍 Search products..."
- oninput="render()">
+<input id="search" placeholder="🔍 Search products..." oninput="render()">
 </div>
 
 <div class="offer">
@@ -98,7 +49,6 @@ nav button.active{color:#ff7200;font-weight:bold}
 </div>
 
 <h2>Categories</h2>
-
 <div class="categories">
 <div class="cat" onclick="category('Mobile')">📱<br>Mobile</div>
 <div class="cat" onclick="category('Electronics')">🎧<br>Electronics</div>
@@ -118,7 +68,6 @@ nav button.active{color:#ff7200;font-weight:bold}
 </nav>
 
 <script>
-
 const items=[
 {name:"Smart Phone",pic:"📱",price:12999,category:"Mobile"},
 {name:"Headphones",pic:"🎧",price:999,category:"Electronics"},
@@ -130,201 +79,223 @@ const items=[
 {name:"Home Decor",pic:"🏠",price:799,category:"Home"}
 ];
 
-// Safe LocalStorage loading
 function load(key){
- try{
-  const value=JSON.parse(localStorage.getItem(key));
-  return Array.isArray(value)?value:[];
- }catch(e){
-  return [];
- }
+try{
+const value=JSON.parse(localStorage.getItem(key));
+return Array.isArray(value)?value:[];
+}catch(e){return []}
 }
 
 let saved=load("saved");
 let basket=load("basket");
 let bought=load("bought");
-
 let currentView="home";
 let currentCategory="";
+let demoUsers=[];
+let currentUser=null;
 
 function persist(){
- localStorage.setItem("saved",JSON.stringify(saved));
- localStorage.setItem("basket",JSON.stringify(basket));
- localStorage.setItem("bought",JSON.stringify(bought));
- updateCount();
+localStorage.setItem("saved",JSON.stringify(saved));
+localStorage.setItem("basket",JSON.stringify(basket));
+localStorage.setItem("bought",JSON.stringify(bought));
+updateCount();
 }
 
 function updateCount(){
- document.getElementById("count").innerText=basket.length;
+document.getElementById("count").innerText=basket.length;
 }
 
 function render(){
+let list=items;
+if(currentView==="category")list=list.filter(x=>x.category===currentCategory);
+if(currentView==="wishlist")list=list.filter(x=>saved.includes(x.name));
+const q=document.getElementById("search").value.toLowerCase();
+list=list.filter(x=>x.name.toLowerCase().includes(q));
 
- let list=items;
-
- if(currentView==="category"){
-  list=list.filter(x=>x.category===currentCategory);
- }
-
- if(currentView==="wishlist"){
-  list=list.filter(x=>saved.includes(x.name));
- }
-
- const q=document.getElementById("search").value.toLowerCase();
-
- list=list.filter(x=>x.name.toLowerCase().includes(q));
-
- document.getElementById("products").innerHTML=
- list.map(x=>`
- <div class="card">
- <div class="pic">${x.pic}</div>
- <h3>${x.name}</h3>
- <p class="price">₹${x.price.toLocaleString("en-IN")}</p>
- <button onclick="addCart('${x.name}')">Add to Cart</button>
- <button class="heart" onclick="save('${x.name}')">
- ${saved.includes(x.name)?"❤️":"♡"}
- </button>
- </div>
- `).join("")||"<p>No products found!</p>";
+document.getElementById("products").innerHTML=
+list.map(x=>`
+<div class="card">
+<div class="pic">${x.pic}</div>
+<h3>${x.name}</h3>
+<p class="price">₹${x.price.toLocaleString("en-IN")}</p>
+<button onclick="addCart('${x.name}')">Add to Cart</button>
+<button class="heart" onclick="save('${x.name}')">${saved.includes(x.name)?"❤️":"♡"}</button>
+</div>`).join("")||"<p>No products found!</p>";
 }
 
 function home(){
- currentView="home";
- currentCategory="";
- document.getElementById("search").value="";
- document.getElementById("heading").innerText="Featured Products";
- render();
+currentView="home";currentCategory="";
+document.getElementById("search").value="";
+document.getElementById("heading").innerText="Featured Products";
+render();
 }
 
 function category(name){
- currentView="category";
- currentCategory=name;
- document.getElementById("heading").innerText=name+" Products";
- render();
+currentView="category";currentCategory=name;
+document.getElementById("heading").innerText=name+" Products";
+render();
 }
 
 function save(name){
- if(!saved.includes(name)){
-  saved.push(name);
-  alert("Added to Wishlist!");
- }else{
-  saved=saved.filter(x=>x!==name);
-  alert("Removed from Wishlist!");
- }
- persist();
- render();
+if(!saved.includes(name)){
+saved.push(name);alert("Added to Wishlist!");
+}else{
+saved=saved.filter(x=>x!==name);alert("Removed from Wishlist!");
+}
+persist();render();
 }
 
 function wishlist(){
- currentView="wishlist";
- document.getElementById("heading").innerText="❤️ My Wishlist";
- render();
+currentView="wishlist";
+document.getElementById("heading").innerText="❤️ My Wishlist";
+render();
 }
 
 function addCart(name){
- basket.push(name);
- persist();
- alert(name+" added to cart!");
+basket.push(name);persist();alert(name+" added to cart!");
 }
 
 function cart(){
+currentView="cart";
+document.getElementById("heading").innerText="🛒 Shopping Cart";
+let total=basket.reduce((sum,name)=>{
+const p=items.find(x=>x.name===name);
+return sum+(p?p.price:0);
+},0);
 
- currentView="cart";
- document.getElementById("heading").innerText="🛒 Shopping Cart";
+let html=basket.map((name,i)=>{
+const p=items.find(x=>x.name===name);
+if(!p)return "";
+return `<div class="card"><h3>${p.pic} ${name}</h3>
+<p class="price">₹${p.price.toLocaleString("en-IN")}</p>
+<button onclick="removeCart(${i})">Remove</button></div>`;
+}).join("");
 
- let total=basket.reduce((sum,name)=>{
-  const product=items.find(x=>x.name===name);
-  return sum+(product?product.price:0);
- },0);
-
- let html=basket.map((name,i)=>{
-  const product=items.find(x=>x.name===name);
-  if(!product)return "";
-  return `
-  <div class="card">
-  <h3>${product.pic} ${name}</h3>
-  <p class="price">₹${product.price.toLocaleString("en-IN")}</p>
-  <button onclick="removeCart(${i})">Remove</button>
-  </div>`;
- }).join("");
-
- if(!basket.length){
-  html="<p>Your cart is empty!</p>";
- }else{
-  html+=`
-  <div class="card">
-  <h2>Total: ₹${total.toLocaleString("en-IN")}</h2>
-  <button class="full" onclick="checkout()">Place Order</button>
-  </div>`;
- }
-
- document.getElementById("products").innerHTML=html;
+if(!basket.length)html="<p>Your cart is empty!</p>";
+else html+=`<div class="card"><h2>Total: ₹${total.toLocaleString("en-IN")}</h2>
+<button class="full" onclick="checkout()">Place Order</button></div>`;
+document.getElementById("products").innerHTML=html;
 }
 
 function removeCart(i){
- basket.splice(i,1);
- persist();
- cart();
+basket.splice(i,1);persist();cart();
 }
 
 function checkout(){
-
- if(!basket.length)return;
-
- if(!confirm("Confirm your order?"))return;
-
- bought.push({
-  id:"SE"+Date.now(),
-  items:[...basket],
-  date:new Date().toLocaleDateString("en-IN"),
-  total:basket.reduce((sum,name)=>{
-   const p=items.find(x=>x.name===name);
-   return sum+(p?p.price:0);
-  },0)
- });
-
- basket=[];
- persist();
-
- alert("Order placed successfully!");
- orders();
+if(!basket.length)return;
+if(!confirm("Confirm your order?"))return;
+bought.push({
+id:"SE"+Date.now(),
+items:[...basket],
+date:new Date().toLocaleDateString("en-IN"),
+total:basket.reduce((sum,name)=>{
+const p=items.find(x=>x.name===name);
+return sum+(p?p.price:0);
+},0)
+});
+basket=[];persist();
+alert("Order placed successfully!");orders();
 }
 
 function orders(){
-
- currentView="orders";
- document.getElementById("heading").innerText="📦 My Orders";
-
- document.getElementById("products").innerHTML=
- bought.length?bought.slice().reverse().map(order=>`
- <div class="card">
- <h3>📦 Order ${order.id}</h3>
- <p>${order.items.join(", ")}</p>
- <p>Date: ${order.date}</p>
- <p class="price">₹${order.total.toLocaleString("en-IN")}</p>
- <p>Order Placed</p>
- </div>
- `).join(""):"<p>No orders yet!</p>";
+currentView="orders";
+document.getElementById("heading").innerText="📦 My Orders";
+document.getElementById("products").innerHTML=
+bought.length?bought.slice().reverse().map(order=>`
+<div class="card">
+<h3>📦 Order ${order.id}</h3>
+<p>${order.items.join(", ")}</p>
+<p>Date: ${order.date}</p>
+<p class="price">₹${order.total.toLocaleString("en-IN")}</p>
+<p>Order Placed</p></div>`).join(""):"<p>No orders yet!</p>";
 }
 
+/* CUSTOMER LOGIN AND SIGNUP */
+
 function account(){
+currentView="account";
+document.getElementById("heading").innerText="👤 My Account";
 
- currentView="account";
- document.getElementById("heading").innerText="👤 My Account";
+if(currentUser){
+document.getElementById("products").innerHTML=`
+<div class="card">
+<h2>Welcome, ${escapeText(currentUser.name)}!</h2>
+<p>📧 ${escapeText(currentUser.email)}</p>
+<p>My Orders: ${bought.length}</p>
+<p>Wishlist: ${saved.length}</p>
+<p>Cart Items: ${basket.length}</p>
+<button onclick="logout()">Logout</button>
+</div>`;
+}else{
+document.getElementById("products").innerHTML=`
+<div class="auth">
+<h2>👤 Customer Login</h2>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<hr>
+<h2>Create New Account</h2>
+<input id="signupName" placeholder="Your full name">
+<input id="signupEmail" type="email" placeholder="Email address">
+<input id="signupPassword" type="password" placeholder="Create password">
+<button onclick="signup()">Create Account</button>
+<p>New to ShopEasy? Create your account!</p>
+</div>`;
+}
+}
 
- document.getElementById("products").innerHTML=`
- <div class="card">
- <h2>Welcome to ShopEasy!</h2>
- <p>Happy Shopping 🛍️</p>
- <p>My Orders: ${bought.length}</p>
- <p>Wishlist: ${saved.length}</p>
- <p>Cart Items: ${basket.length}</p>
- </div>`;
+function escapeText(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function signup(){
+const name=document.getElementById("signupName").value.trim();
+const email=document.getElementById("signupEmail").value.trim().toLowerCase();
+const password=document.getElementById("signupPassword").value;
+
+if(!name||!email||!password){
+alert("Please fill in all fields.");return;
+}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+alert("Enter a valid email address.");return;
+}
+if(password.length<8){
+alert("Password must have at least 8 characters.");return;
+}
+if(demoUsers.some(u=>u.email===email)){
+alert("Account already exists. Please login.");return;
+}
+
+demoUsers.push({name,email,password});
+currentUser={name,email};
+alert("Demo account created successfully!");
+account();
+}
+
+function login(){
+const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+const password=document.getElementById("loginPassword").value;
+const user=demoUsers.find(u=>u.email===email&&u.password===password);
+
+if(!user){
+alert("Account not found in this demo session. Please create an account or try again.");
+return;
+}
+currentUser={name:user.name,email:user.email};
+alert("Login successful!");
+account();
+}
+
+function logout(){
+currentUser=null;
+alert("Logged out successfully!");
+account();
 }
 
 persist();
 home();
-
 </script>
 </body>
 </html>
