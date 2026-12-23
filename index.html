@@ -296,6 +296,25 @@ account();
 
 persist();
 home();
+</script> 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAEaAF_8C96cGE4g60VjRe25BlDK1hjt30",
+  authDomain: "shopeasy-c32cb.firebaseapp.com",
+  projectId: "shopeasy-c32cb",
+  storageBucket: "shopeasy-c32cb.firebasestorage.app",
+  messagingSenderId: "943345697640",
+  appId: "1:943345697640:web:f1912367557aeb76ef8cdd",
+  measurementId: "G-D5CFD5N5YS"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+console.log("ShopEasy Firebase Connected!");
 </script>
 </body>
 </html>
