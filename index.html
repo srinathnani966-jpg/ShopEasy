@@ -93,6 +93,16 @@ let currentView="home";
 let currentCategory="";
 let demoUsers=[];
 let currentUser=null;
+window.shopEasySetUser = function(user){
+  currentUser = user ? {
+    name: user.displayName || "Customer",
+    email: user.email || ""
+  } : null;
+
+  if(currentView === "account"){
+    account();
+  }
+};
 
 function persist(){
 localStorage.setItem("saved",JSON.stringify(saved));
@@ -276,7 +286,17 @@ home();
 </script> 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAEaAF_8C96cGE4g60VjRe25BlDK1hjt30",
@@ -290,6 +310,66 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+window.shopEasySignup = async function () {
+  const name = document.getElementById("signupName")?.value?.trim();
+  const email = document.getElementById("signupEmail")?.value?.trim();
+  const password = document.getElementById("signupPassword")?.value;
+
+  if (!name || !email || !password) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, { displayName: name });
+    alert("ShopEasy account created successfully!");
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+window.shopEasyLogin = async function () {
+  const email = document.getElementById("loginEmail")?.value?.trim();
+  const password = document.getElementById("loginPassword")?.value;
+
+  if (!email || !password) {
+    alert("Enter email and password.");
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    alert("Login successful!");
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+window.shopEasyGoogle = async function () {
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+window.shopEasyLogout = async function () {
+  try {
+    await signOut(auth);
+    alert("Logged out.");
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+onAuthStateChanged(auth, function(user) {
+  if (window.shopEasySetUser) {
+    window.shopEasySetUser(user);
+  }
+});
 
 console.log("ShopEasy Firebase Connected!");
 </script>
