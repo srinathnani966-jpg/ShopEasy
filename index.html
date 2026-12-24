@@ -239,7 +239,8 @@ document.getElementById("products").innerHTML=`
 <input id="signupEmail" type="email" placeholder="Email address">
 <input id="signupPassword" type="password" placeholder="Create password">
 <button onclick="signup()">Create Account</button>
-<p>New to ShopEasy? Create your account!</p>
+<hr>
+<button onclick="googleLogin()">Continue with Google</button>
 </div>`;
 }
 }
@@ -251,48 +252,24 @@ return String(value).replace(/[&<>"']/g,c=>({
 }
 
 function signup(){
-const name=document.getElementById("signupName").value.trim();
-const email=document.getElementById("signupEmail").value.trim().toLowerCase();
-const password=document.getElementById("signupPassword").value;
-
-if(!name||!email||!password){
-alert("Please fill in all fields.");return;
-}
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-alert("Enter a valid email address.");return;
-}
-if(password.length<8){
-alert("Password must have at least 8 characters.");return;
-}
-if(demoUsers.some(u=>u.email===email)){
-alert("Account already exists. Please login.");return;
-}
-
-demoUsers.push({name,email,password});
-currentUser={name,email};
-alert("Demo account created successfully!");
-account();
+if(window.shopEasySignup) window.shopEasySignup();
+else alert("Firebase is not ready.");
 }
 
 function login(){
-const email=document.getElementById("loginEmail").value.trim().toLowerCase();
-const password=document.getElementById("loginPassword").value;
-const user=demoUsers.find(u=>u.email===email&&u.password===password);
-
-if(!user){
-alert("Account not found in this demo session. Please create an account or try again.");
-return;
+if(window.shopEasyLogin) window.shopEasyLogin();
+else alert("Firebase is not ready.");
 }
-currentUser={name:user.name,email:user.email};
-alert("Login successful!");
-account();
+
+function googleLogin(){
+if(window.shopEasyGoogle) window.shopEasyGoogle();
+else alert("Firebase is not ready.");
 }
 
 function logout(){
-currentUser=null;
-alert("Logged out successfully!");
-account();
+if(window.shopEasyLogout) window.shopEasyLogout();
 }
+
 
 persist();
 home();
