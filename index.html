@@ -90,11 +90,11 @@ const items=[
 {name:"T-Shirt",pic:"👕",price:499,category:"Fashion"},
 
 {name:"Home Decor",pic:"🏠",price:799,category:"Home"},
-{name:"Kitchen Storage",pic:"🍱",price:499,category:"Home"},
-{name:"Furniture",pic:"🪑",price:4999,category:"Home"},
-{name:"Table Lamp",pic:"💡",price:999,category:"Home"},
-{name:"Wall Clock",pic:"🕒",price:599,category:"Home"},
-{name:"Storage Box",pic:"📦",price:399,category:"Home"}
+{name:"Kitchen Storage",pic:"🍱",price:499,category:"Home",image:"https://images.unsplash.com/photo-1760611656624-2e44244cd4c9?auto=format&fit=crop&w=600"},
+{name:"Furniture",pic:"🪑",price:4999,category:"Home",image:"https://images.unsplash.com/photo-1767963758785-b9def36c13e3?auto=format&fit=crop&w=600"},
+{name:"Table Lamp",pic:"💡",price:999,category:"Home",image:"https://images.unsplash.com/photo-1517862774645-dd398fbfaffa?auto=format&fit=crop&w=600"},
+{name:"Wall Clock",pic:"🕒",price:599,category:"Home",image:"https://images.unsplash.com/photo-1717323181080-334e21c2dde5?auto=format&fit=crop&w=600"},
+{name:"Storage Box",pic:"📦",price:399,category:"Home"} 
 ];
 
 function load(key){
@@ -143,7 +143,7 @@ list=list.filter(x=>x.name.toLowerCase().includes(q));
 document.getElementById("products").innerHTML=
 list.map(x=>`
 <div class="card">
-<div class="pic">${x.pic}</div>
+<div class="pic">${x.image ? '<img src="' + x.image + '" alt="' + x.name + '">' : x.pic}</div>
 <h3>${x.name}</h3>
 <p class="price">₹${x.price.toLocaleString("en-IN")}</p>
 <button onclick="addCart('${x.name}')">Add to Cart</button>
