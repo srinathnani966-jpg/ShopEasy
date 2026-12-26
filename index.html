@@ -279,7 +279,8 @@ let currentUser=null;
 window.shopEasySetUser=function(user){
 currentUser=user?{
 name:user.displayName||"Customer",
-email:user.email||""
+email:user.email||"",
+uid:user.uid
 }:null;
 
 if(currentView==="account")account();
@@ -566,7 +567,6 @@ home();
 <!-- FIREBASE AUTHENTICATION -->
 
 <script type="module">
-
 import {
 initializeApp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -582,6 +582,16 @@ onAuthStateChanged,
 updateProfile
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
+import {
+getFirestore,
+collection,
+addDoc,
+getDocs,
+query,
+where,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
 const firebaseConfig={
 apiKey:"AIzaSyAEaAF_8C96cGE4g60VjRe25BlDK1hjt30",
 authDomain:"shopeasy-c32cb.firebaseapp.com",
@@ -594,6 +604,7 @@ measurementId:"G-D5CFD5N5YS"
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db = getFirestore(app);
 
 window.shopEasySignup=async function(){
 
