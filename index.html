@@ -1,47 +1,133 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ShopEasy</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#222;padding-bottom:75px}
-header{background:#1769e0;color:white;padding:18px;font-size:24px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f4f6fb;
+color:#222;
+padding-bottom:75px
+}
+header{
+background:#1769e0;
+color:white;
+padding:18px;
+font-size:24px;
+font-weight:bold;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
 .search{padding:15px}
-input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0}
-.offer{margin:12px;padding:25px;border-radius:16px;background:linear-gradient(120deg,#ffcf32,#ff8b20)}
-.categories{display:flex;gap:8px;padding:12px;overflow-x:auto}
-.cat{background:white;padding:13px;border-radius:12px;min-width:75px;text-align:center;cursor:pointer}
+input{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:12px;
+font-size:16px;
+margin:6px 0
+}
+.offer{
+margin:12px;
+padding:25px;
+border-radius:16px;
+background:linear-gradient(120deg,#ffcf32,#ff8b20)
+}
+.categories{
+display:flex;
+gap:8px;
+padding:12px;
+overflow-x:auto
+}
+.cat{
+background:white;
+padding:13px;
+border-radius:12px;
+min-width:100px;
+text-align:center;
+cursor:pointer;
+flex-shrink:0
+}
+.cat:active{background:#dceaff}
 h2{padding:0 15px}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.card{background:white;padding:12px;border-radius:15px;text-align:center;box-shadow:0 2px 8px #ddd}
+.products{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+padding:12px
+}
+.card{
+background:white;
+padding:12px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 2px 8px #ddd;
+overflow-wrap:anywhere
+}
 .pic{
-height:170px;
+height:140px;
 padding:8px;
 display:flex;
 align-items:center;
 justify-content:center;
+font-size:55px
 }
 .pic img{
 width:100%;
 height:100%;
 object-fit:contain;
-border-radius:10px;
+border-radius:10px
 }
-.price{color:#16833c;font-weight:bold;font-size:18px}
-button{background:#1769e0;color:white;border:0;padding:11px;border-radius:8px;margin:4px;cursor:pointer}
+.price{
+color:#16833c;
+font-weight:bold;
+font-size:18px
+}
+button{
+background:#1769e0;
+color:white;
+border:0;
+padding:11px;
+border-radius:8px;
+margin:4px;
+cursor:pointer
+}
 .heart{background:#ffe8ed;color:red}
-nav{display:flex;justify-content:space-around;background:white;padding:10px 2px;position:fixed;bottom:0;width:100%;box-shadow:0 0 8px #ccc}
-nav button{background:white;color:#1769e0;font-size:12px;padding:5px}
+nav{
+display:flex;
+justify-content:space-around;
+background:white;
+padding:10px 2px;
+position:fixed;
+bottom:0;
+width:100%;
+box-shadow:0 0 8px #ccc
+}
+nav button{
+background:white;
+color:#1769e0;
+font-size:12px;
+padding:5px
+}
 .full{width:90%;margin:10px 5%}
-.auth{background:white;margin:15px;padding:20px;border-radius:15px;box-shadow:0 2px 8px #ddd}
+.auth{
+background:white;
+margin:15px;
+padding:20px;
+border-radius:15px;
+box-shadow:0 2px 8px #ddd
+}
 .auth button{width:100%;margin:8px 0}
 .auth p{text-align:center}
-.hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -50,7 +136,9 @@ nav button{background:white;color:#1769e0;font-size:12px;padding:5px}
 </header>
 
 <div class="search">
-<input id="search" placeholder="🔍 Search products..." oninput="render()">
+<input id="search"
+placeholder="🔍 Search products..."
+oninput="render()">
 </div>
 
 <div class="offer">
@@ -61,12 +149,7 @@ nav button{background:white;color:#1769e0;font-size:12px;padding:5px}
 </div>
 
 <h2>Categories</h2>
-<div class="categories">
-<div class="cat" onclick="category('Mobile')">📱<br>Mobile</div>
-<div class="cat" onclick="category('Electronics')">🎧<br>Electronics</div>
-<div class="cat" onclick="category('Fashion')">👟<br>Fashion</div>
-<div class="cat" onclick="category('Home')">🏠<br>Home</div>
-</div>
+<div class="categories" id="categories"></div>
 
 <h2 id="heading">Featured Products</h2>
 <div class="products" id="products"></div>
@@ -80,22 +163,103 @@ nav button{background:white;color:#1769e0;font-size:12px;padding:5px}
 </nav>
 
 <script>
+
+/* SHOP EASY CATEGORIES */
+
+const categories=[
+{name:"Mobile",icon:"📱"},
+{name:"Electronics",icon:"🎧"},
+{name:"Fashion",icon:"👟"},
+{name:"Home",icon:"🏠"},
+{name:"Kitchen",icon:"🍳"},
+{name:"Furniture",icon:"🪑"},
+{name:"Beauty",icon:"💄"},
+{name:"Sports & Fitness",icon:"🏃"},
+{name:"Books",icon:"📚"},
+{name:"Toys",icon:"🧸"},
+{name:"Grocery",icon:"🛒"},
+{name:"Accessories",icon:"⌚"}
+];
+
 const items=[
+
+/* MOBILE */
 {name:"Smart Phone",pic:"📱",price:12999,category:"Mobile"},
+{name:"Android Phone",pic:"📲",price:9999,category:"Mobile"},
+{name:"Mobile Cover",pic:"📱",price:199,category:"Mobile"},
+{name:"Screen Guard",pic:"🛡️",price:149,category:"Mobile"},
+
+/* ELECTRONICS */
 {name:"Headphones",pic:"🎧",price:999,category:"Electronics"},
 {name:"Smart Watch",pic:"⌚",price:1499,category:"Electronics"},
 {name:"Laptop",pic:"💻",price:45999,category:"Electronics"},
-{name:"Shoes",pic:"👟",price:1299,category:"Fashion"},
 {name:"Camera",pic:"📷",price:8999,category:"Electronics"},
-{name:"T-Shirt",pic:"👕",price:499,category:"Fashion"},
+{name:"Bluetooth Speaker",pic:"🔊",price:1299,category:"Electronics"},
+{name:"Power Bank",pic:"🔋",price:999,category:"Electronics"},
 
+/* FASHION */
+{name:"Shoes",pic:"👟",price:1299,category:"Fashion"},
+{name:"T-Shirt",pic:"👕",price:499,category:"Fashion"},
+{name:"Jeans",pic:"👖",price:999,category:"Fashion"},
+{name:"Jacket",pic:"🧥",price:1499,category:"Fashion"},
+{name:"Handbag",pic:"👜",price:899,category:"Fashion"},
+
+/* HOME */
 {name:"Home Decor",pic:"🏠",price:799,category:"Home"},
-{name:"Kitchen Storage",pic:"🍱",price:499,category:"Home",image:"https://images.unsplash.com/photo-1760611656624-2e44244cd4c9?auto=format&fit=crop&w=600"},
-{name:"Furniture",pic:"🪑",price:4999,category:"Home",image:"https://images.unsplash.com/photo-1767963758785-b9def36c13e3?auto=format&fit=crop&w=600"},
-{name:"Table Lamp",pic:"💡",price:999,category:"Home",image:"https://images.unsplash.com/photo-1517862774645-dd398fbfaffa?auto=format&fit=crop&w=600"},
-{name:"Wall Clock",pic:"🕒",price:599,category:"Home",image:"https://images.unsplash.com/photo-1717323181080-334e21c2dde5?auto=format&fit=crop&w=600"},
-{name:"Storage Box",pic:"📦",price:399,category:"Home"} 
+{name:"Wall Clock",pic:"🕒",price:599,category:"Home"},
+{name:"Table Lamp",pic:"💡",price:999,category:"Home"},
+
+/* KITCHEN */
+{name:"Kitchen Storage",pic:"🍱",price:499,category:"Kitchen"},
+{name:"Cookware Set",pic:"🍳",price:1499,category:"Kitchen"},
+{name:"Water Bottle",pic:"🧴",price:299,category:"Kitchen"},
+{name:"Dinner Set",pic:"🍽️",price:999,category:"Kitchen"},
+
+/* FURNITURE */
+{name:"Furniture",pic:"🪑",price:4999,category:"Furniture"},
+{name:"Study Table",pic:"🪑",price:2999,category:"Furniture"},
+{name:"Office Chair",pic:"💺",price:2499,category:"Furniture"},
+{name:"Bookshelf",pic:"📚",price:1999,category:"Furniture"},
+
+/* BEAUTY */
+{name:"Face Wash",pic:"🧴",price:199,category:"Beauty"},
+{name:"Skin Care Kit",pic:"🧖",price:799,category:"Beauty"},
+{name:"Hair Oil",pic:"🧴",price:149,category:"Beauty"},
+{name:"Beauty Box",pic:"💄",price:599,category:"Beauty"},
+
+/* SPORTS */
+{name:"Cricket Bat",pic:"🏏",price:999,category:"Sports & Fitness"},
+{name:"Football",pic:"⚽",price:599,category:"Sports & Fitness"},
+{name:"Yoga Mat",pic:"🧘",price:499,category:"Sports & Fitness"},
+{name:"Dumbbells",pic:"🏋️",price:999,category:"Sports & Fitness"},
+
+/* BOOKS */
+{name:"Story Book",pic:"📖",price:199,category:"Books"},
+{name:"Educational Book",pic:"📚",price:299,category:"Books"},
+{name:"Notebook",pic:"📓",price:99,category:"Books"},
+{name:"Drawing Book",pic:"🎨",price:149,category:"Books"},
+
+/* TOYS */
+{name:"Toy Car",pic:"🚗",price:299,category:"Toys"},
+{name:"Teddy Bear",pic:"🧸",price:499,category:"Toys"},
+{name:"Building Blocks",pic:"🧩",price:599,category:"Toys"},
+{name:"Remote Car",pic:"🏎️",price:999,category:"Toys"},
+
+/* GROCERY */
+{name:"Rice Pack",pic:"🍚",price:299,category:"Grocery"},
+{name:"Cooking Oil",pic:"🫗",price:149,category:"Grocery"},
+{name:"Dry Fruits",pic:"🥜",price:399,category:"Grocery"},
+{name:"Tea Pack",pic:"🍵",price:199,category:"Grocery"},
+
+/* ACCESSORIES */
+{name:"Wrist Watch",pic:"⌚",price:799,category:"Accessories"},
+{name:"Sunglasses",pic:"🕶️",price:499,category:"Accessories"},
+{name:"Wallet",pic:"👛",price:399,category:"Accessories"},
+{name:"Belt",pic:"🧷",price:299,category:"Accessories"}
+
 ];
+
+/* LOCAL STORAGE */
 
 function load(key){
 try{
@@ -107,20 +271,33 @@ return Array.isArray(value)?value:[];
 let saved=load("saved");
 let basket=load("basket");
 let bought=load("bought");
+
 let currentView="home";
 let currentCategory="";
-let demoUsers=[];
 let currentUser=null;
-window.shopEasySetUser = function(user){
-  currentUser = user ? {
-    name: user.displayName || "Customer",
-    email: user.email || ""
-  } : null;
 
-  if(currentView === "account"){
-    account();
-  }
+window.shopEasySetUser=function(user){
+currentUser=user?{
+name:user.displayName||"Customer",
+email:user.email||""
+}:null;
+
+if(currentView==="account")account();
 };
+
+/* CATEGORY DISPLAY */
+
+function showCategories(){
+document.getElementById("categories").innerHTML=
+categories.map(c=>`
+<div class="cat"
+onclick="category('${c.name}')">
+${c.icon}<br>${c.name}
+</div>
+`).join("");
+}
+
+/* SAVE DATA */
 
 function persist(){
 localStorage.setItem("saved",JSON.stringify(saved));
@@ -133,59 +310,99 @@ function updateCount(){
 document.getElementById("count").innerText=basket.length;
 }
 
+/* PRODUCT DISPLAY */
+
 function render(){
+
 let list=items;
-if(currentView==="category")list=list.filter(x=>x.category===currentCategory);
-if(currentView==="wishlist")list=list.filter(x=>saved.includes(x.name));
+
+if(currentView==="category"){
+list=list.filter(x=>x.category===currentCategory);
+}
+
+if(currentView==="wishlist"){
+list=list.filter(x=>saved.includes(x.name));
+}
+
 const q=document.getElementById("search").value.toLowerCase();
-list=list.filter(x=>x.name.toLowerCase().includes(q));
+
+list=list.filter(x=>
+x.name.toLowerCase().includes(q)||
+x.category.toLowerCase().includes(q)
+);
 
 document.getElementById("products").innerHTML=
 list.map(x=>`
 <div class="card">
-<div class="pic">${x.image ? '<img src="' + x.image + '" alt="' + x.name + '">' : x.pic}</div>
+<div class="pic">${x.pic}</div>
 <h3>${x.name}</h3>
+<p>${x.category}</p>
 <p class="price">₹${x.price.toLocaleString("en-IN")}</p>
 <button onclick="addCart('${x.name}')">Add to Cart</button>
-<button class="heart" onclick="save('${x.name}')">${saved.includes(x.name)?"❤️":"♡"}</button>
-</div>`).join("")||"<p>No products found!</p>";
+<button class="heart"
+onclick="save('${x.name}')">
+${saved.includes(x.name)?"❤️":"♡"}
+</button>
+</div>
+`).join("")||"<p>No products found!</p>";
+
 }
 
+/* HOME */
+
 function home(){
-currentView="home";currentCategory="";
+currentView="home";
+currentCategory="";
 document.getElementById("search").value="";
 document.getElementById("heading").innerText="Featured Products";
 render();
 }
 
+/* CATEGORY */
+
 function category(name){
-currentView="category";currentCategory=name;
+currentView="category";
+currentCategory=name;
+document.getElementById("search").value="";
 document.getElementById("heading").innerText=name+" Products";
 render();
 }
 
+/* WISHLIST */
+
 function save(name){
 if(!saved.includes(name)){
-saved.push(name);alert("Added to Wishlist!");
+saved.push(name);
+alert("Added to Wishlist!");
 }else{
-saved=saved.filter(x=>x!==name);alert("Removed from Wishlist!");
+saved=saved.filter(x=>x!==name);
+alert("Removed from Wishlist!");
 }
-persist();render();
+persist();
+render();
 }
 
 function wishlist(){
 currentView="wishlist";
+document.getElementById("search").value="";
 document.getElementById("heading").innerText="❤️ My Wishlist";
 render();
 }
 
+/* CART */
+
 function addCart(name){
-basket.push(name);persist();alert(name+" added to cart!");
+basket.push(name);
+persist();
+alert(name+" added to cart!");
 }
 
 function cart(){
+
 currentView="cart";
+document.getElementById("search").value="";
 document.getElementById("heading").innerText="🛒 Shopping Cart";
+
 let total=basket.reduce((sum,name)=>{
 const p=items.find(x=>x.name===name);
 return sum+(p?p.price:0);
@@ -194,24 +411,42 @@ return sum+(p?p.price:0);
 let html=basket.map((name,i)=>{
 const p=items.find(x=>x.name===name);
 if(!p)return "";
-return `<div class="card"><h3>${p.pic} ${name}</h3>
+
+return `
+<div class="card">
+<h3>${p.pic} ${name}</h3>
 <p class="price">₹${p.price.toLocaleString("en-IN")}</p>
-<button onclick="removeCart(${i})">Remove</button></div>`;
+<button onclick="removeCart(${i})">Remove</button>
+</div>`;
 }).join("");
 
-if(!basket.length)html="<p>Your cart is empty!</p>";
-else html+=`<div class="card"><h2>Total: ₹${total.toLocaleString("en-IN")}</h2>
-<button class="full" onclick="checkout()">Place Order</button></div>`;
+if(!basket.length){
+html="<p>Your cart is empty!</p>";
+}else{
+html+=`
+<div class="card">
+<h2>Total: ₹${total.toLocaleString("en-IN")}</h2>
+<button class="full" onclick="checkout()">Place Order</button>
+</div>`;
+}
+
 document.getElementById("products").innerHTML=html;
 }
 
 function removeCart(i){
-basket.splice(i,1);persist();cart();
+basket.splice(i,1);
+persist();
+cart();
 }
 
+/* ORDERS */
+
 function checkout(){
+
 if(!basket.length)return;
+
 if(!confirm("Confirm your order?"))return;
+
 bought.push({
 id:"SE"+Date.now(),
 items:[...basket],
@@ -221,30 +456,45 @@ const p=items.find(x=>x.name===name);
 return sum+(p?p.price:0);
 },0)
 });
-basket=[];persist();
-alert("Order placed successfully!");orders();
+
+basket=[];
+persist();
+
+alert("Order placed successfully!");
+orders();
 }
 
 function orders(){
+
 currentView="orders";
+document.getElementById("search").value="";
 document.getElementById("heading").innerText="📦 My Orders";
+
 document.getElementById("products").innerHTML=
-bought.length?bought.slice().reverse().map(order=>`
+bought.length?
+bought.slice().reverse().map(order=>`
 <div class="card">
 <h3>📦 Order ${order.id}</h3>
 <p>${order.items.join(", ")}</p>
 <p>Date: ${order.date}</p>
 <p class="price">₹${order.total.toLocaleString("en-IN")}</p>
-<p>Order Placed</p></div>`).join(""):"<p>No orders yet!</p>";
+<p>Order Placed</p>
+</div>
+`).join("")
+:"<p>No orders yet!</p>";
+
 }
 
-/* CUSTOMER LOGIN AND SIGNUP */
+/* ACCOUNT */
 
 function account(){
+
 currentView="account";
+document.getElementById("search").value="";
 document.getElementById("heading").innerText="👤 My Account";
 
 if(currentUser){
+
 document.getElementById("products").innerHTML=`
 <div class="card">
 <h2>Welcome, ${escapeText(currentUser.name)}!</h2>
@@ -254,7 +504,9 @@ document.getElementById("products").innerHTML=`
 <p>Cart Items: ${basket.length}</p>
 <button onclick="logout()">Logout</button>
 </div>`;
+
 }else{
+
 document.getElementById("products").innerHTML=`
 <div class="auth">
 <h2>👤 Customer Login</h2>
@@ -270,126 +522,150 @@ document.getElementById("products").innerHTML=`
 <hr>
 <button onclick="googleLogin()">Continue with Google</button>
 </div>`;
+
 }
 }
 
 function escapeText(value){
 return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 }[c]));
 }
 
 function signup(){
-if(window.shopEasySignup) window.shopEasySignup();
+if(window.shopEasySignup)window.shopEasySignup();
 else alert("Firebase is not ready.");
 }
 
 function login(){
-if(window.shopEasyLogin) window.shopEasyLogin();
+if(window.shopEasyLogin)window.shopEasyLogin();
 else alert("Firebase is not ready.");
 }
 
 function googleLogin(){
-if(window.shopEasyGoogle) window.shopEasyGoogle();
+if(window.shopEasyGoogle)window.shopEasyGoogle();
 else alert("Firebase is not ready.");
 }
 
 function logout(){
-if(window.shopEasyLogout) window.shopEasyLogout();
+if(window.shopEasyLogout)window.shopEasyLogout();
 }
 
+/* START */
 
+showCategories();
 persist();
 home();
-</script> 
+
+</script>
+
+<!-- FIREBASE AUTHENTICATION -->
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  updateProfile
+initializeApp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import {
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+GoogleAuthProvider,
+signInWithPopup,
+signOut,
+onAuthStateChanged,
+updateProfile
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAEaAF_8C96cGE4g60VjRe25BlDK1hjt30",
-  authDomain: "shopeasy-c32cb.firebaseapp.com",
-  projectId: "shopeasy-c32cb",
-  storageBucket: "shopeasy-c32cb.firebasestorage.app",
-  messagingSenderId: "943345697640",
-  appId: "1:943345697640:web:f1912367557aeb76ef8cdd",
-  measurementId: "G-D5CFD5N5YS"
+const firebaseConfig={
+apiKey:"AIzaSyAEaAF_8C96cGE4g60VjRe25BlDK1hjt30",
+authDomain:"shopeasy-c32cb.firebaseapp.com",
+projectId:"shopeasy-c32cb",
+storageBucket:"shopeasy-c32cb.firebasestorage.app",
+messagingSenderId:"943345697640",
+appId:"1:943345697640:web:f1912367557aeb76ef8cdd",
+measurementId:"G-D5CFD5N5YS"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
 
-window.shopEasySignup = async function () {
-  const name = document.getElementById("signupName")?.value?.trim();
-  const email = document.getElementById("signupEmail")?.value?.trim();
-  const password = document.getElementById("signupPassword")?.value;
+window.shopEasySignup=async function(){
 
-  if (!name || !email || !password) {
-    alert("Please fill all fields.");
-    return;
-  }
+const name=document.getElementById("signupName")?.value?.trim();
+const email=document.getElementById("signupEmail")?.value?.trim();
+const password=document.getElementById("signupPassword")?.value;
 
-  try {
-    const result = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(result.user, { displayName: name });
-    alert("ShopEasy account created successfully!");
-  } catch (error) {
-    alert(error.message);
-  }
+if(!name||!email||!password){
+alert("Please fill all fields.");
+return;
+}
+
+try{
+const result=await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(result.user,{displayName:name});
+alert("ShopEasy account created successfully!");
+}catch(error){
+alert(error.message);
+}
+
 };
 
-window.shopEasyLogin = async function () {
-  const email = document.getElementById("loginEmail")?.value?.trim();
-  const password = document.getElementById("loginPassword")?.value;
+window.shopEasyLogin=async function(){
 
-  if (!email || !password) {
-    alert("Enter email and password.");
-    return;
-  }
+const email=document.getElementById("loginEmail")?.value?.trim();
+const password=document.getElementById("loginPassword")?.value;
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    alert("Login successful!");
-  } catch (error) {
-    alert(error.message);
-  }
+if(!email||!password){
+alert("Enter email and password.");
+return;
+}
+
+try{
+await signInWithEmailAndPassword(auth,email,password);
+alert("Login successful!");
+}catch(error){
+alert(error.message);
+}
+
 };
 
-window.shopEasyGoogle = async function () {
-  try {
-    const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    alert(error.message);
-  }
+window.shopEasyGoogle=async function(){
+
+try{
+const provider=new GoogleAuthProvider();
+await signInWithPopup(auth,provider);
+}catch(error){
+alert(error.message);
+}
+
 };
 
-window.shopEasyLogout = async function () {
-  try {
-    await signOut(auth);
-    alert("Logged out.");
-  } catch (error) {
-    alert(error.message);
-  }
+window.shopEasyLogout=async function(){
+
+try{
+await signOut(auth);
+alert("Logged out.");
+}catch(error){
+alert(error.message);
+}
+
 };
 
-onAuthStateChanged(auth, function(user) {
-  if (window.shopEasySetUser) {
-    window.shopEasySetUser(user);
-  }
+onAuthStateChanged(auth,function(user){
+if(window.shopEasySetUser){
+window.shopEasySetUser(user);
+}
 });
 
 console.log("ShopEasy Firebase Connected!");
+
 </script>
+
 </body>
 </html>
