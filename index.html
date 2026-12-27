@@ -442,48 +442,100 @@ cart();
 
 /* ORDERS */
 
-function checkout(){
 
-if(!basket.length)return;
+async function checkout(){
 
-if(!confirm("Confirm your order?"))return;
+    if(!basket.length)return;
 
-bought.push({
-id:"SE"+Date.now(),
-items:[...basket],
-date:new Date().toLocaleDateString("en-IN"),
-total:basket.reduce((sum,name)=>{
-const p=items.find(x=>x.name===name);
-return sum+(p?p.price:0);
-},0)
-});
+    if(!currentUser){
+        alert("Please login before placing an order.");
+        account();
+        return;
+    }
 
-basket=[];
-persist();
+    if(!confirm("Confirm your order?"))return;
 
-alert("Order placed successfully!");
-orders();
+    const orderItems = basket.map(name=>{
+        const product = items.find(x=>x.name===name);
+        return {
+            name: name,
+            price: product ? product.price : 0
+        };
+    });
+
+    const total = orderItems.reduce(
+        (sum,item)=>sum+item.price,0
+    );
+
+    try{
+
+        const orderId = await window.shopEasySaveOrder({
+            items: orderItems,
+            total: total
+        });
+
+        basket=[];
+        persist();
+
+        alert("Order placed successfully! Order ID: "+orderId);
+
+        orders();
+
+    }catch(error){
+
+        alert("Order failed: "+error.message);
+
+    }
 }
 
-function orders(){
 
-currentView="orders";
-document.getElementById("search").value="";
-document.getElementById("heading").innerText="📦 My Orders";
 
-document.getElementById("products").innerHTML=
-bought.length?
-bought.slice().reverse().map(order=>`
-<div class="card">
-<h3>📦 Order ${order.id}</h3>
-<p>${order.items.join(", ")}</p>
-<p>Date: ${order.date}</p>
-<p class="price">₹${order.total.toLocaleString("en-IN")}</p>
-<p>Order Placed</p>
-</div>
-`).join("")
-:"<p>No orders yet!</p>";
+async function orders(){
 
+    currentView="orders";
+    document.getElementById("search").value="";
+    document.getElementById("heading").innerText="📦 My Orders";
+    document.getElementById("products").innerHTML="<p>Loading orders...</p>";
+
+    if(!currentUser){
+        document.getElementById("products").innerHTML=
+        "<p>Please login to view your orders.</p>";
+        return;
+    }
+
+    try{
+
+        const myOrders = await window.shopEasyGetOrders();
+
+        if(!myOrders.length){
+            document.getElementById("products").innerHTML=
+            "<p>No orders yet!</p>";
+            return;
+        }
+
+        document.getElementById("products").innerHTML=
+        myOrders.reverse().map(order=>`
+
+            <div class="card">
+                <h3>📦 Order ${escapeText(order.id)}</h3>
+                <p>${order.items.map(item=>escapeText(item.name)).join(", ")}</p>
+                <p>Date: ${
+                    order.createdAt?.toDate
+                    ? order.createdAt.toDate().toLocaleDateString("en-IN")
+                    : "Recently placed"
+                }</p>
+                <p class="price">₹${Number(order.total).toLocaleString("en-IN")}</p>
+                <p>Status: ${escapeText(order.orderStatus || "pending")}</p>
+            </div>
+
+        `).join("");
+
+    }catch(error){
+
+        document.getElementById("products").innerHTML=
+        "<p>Unable to load orders: "+escapeText(error.message)+"</p>";
+
+    }
 }
 
 /* ACCOUNT */
@@ -605,6 +657,49 @@ measurementId:"G-D5CFD5N5YS"
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db = getFirestore(app);
+window.shopEasySaveOrder = async function(order){
+
+    const user = auth.currentUser;
+
+    if(!user){
+        throw new Error("Please login first.");
+    }
+
+    const orderData = {
+        userId: user.uid,
+        items: order.items,
+        total: order.total,
+        orderStatus: "pending",
+        createdAt: serverTimestamp()
+    };
+
+    const docRef = await addDoc(
+        collection(db,"orders"),
+        orderData
+    );
+
+    return docRef.id;
+};
+window.shopEasyGetOrders = async function(){
+
+    const user = auth.currentUser;
+
+    if(!user){
+        throw new Error("Please login first.");
+    }
+
+    const q = query(
+        collection(db,"orders"),
+        where("userId","==",user.uid)
+    );
+
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map(doc=>({
+        id: doc.id,
+        ...doc.data()
+    }));
+};
 
 window.shopEasySignup=async function(){
 
