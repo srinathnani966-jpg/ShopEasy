@@ -335,7 +335,11 @@ x.category.toLowerCase().includes(q)
 document.getElementById("products").innerHTML=
 list.map(x=>`
 <div class="card">
-<div class="pic">${x.pic}</div>
+<div class="pic">
+${x.image
+? `<img src="${x.image}" alt="${x.name}">`
+: x.pic}
+</div>
 <h3>${x.name}</h3>
 <p>${x.category}</p>
 <p class="price">₹${x.price.toLocaleString("en-IN")}</p>
